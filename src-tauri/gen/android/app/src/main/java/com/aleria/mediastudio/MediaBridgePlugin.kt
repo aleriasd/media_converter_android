@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.util.Log
 import android.webkit.MimeTypeMap
 import android.webkit.WebView
 import androidx.activity.result.ActivityResult
@@ -93,14 +94,36 @@ class MediaBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun load(webView: WebView) {
         super.load(webView)
         scope.launch {
-            runCatching {
-                YoutubeDL.getInstance().init(activity)
-                FFmpeg.getInstance().init(activity)
-                runCatching { Aria2c.getInstance().init(activity) }
-                engineReady.set(true)
-            }.onFailure { err ->
-                engineError = err.message ?: "Gagal inisialisasi engine"
+            val ctx = activity.applicationContext
+
+            val ytResult = runCatching {
+                YoutubeDL.getInstance().init(ctx)
             }
+            if (ytResult.isFailure) {
+                val err = ytResult.exceptionOrNull()!!
+                val detail = err.message?.takeIf { it.isNotBlank() }
+                    ?: err.cause?.let { "${it::class.java.simpleName}: ${it.message ?: "null"}" }
+                    ?: "tanpa detail"
+                val msg = "Init yt-dlp gagal (${err::class.java.simpleName}): $detail"
+                Log.e("VincyMedia", msg, err)
+                engineError = msg
+                return@launch
+            }
+
+            runCatching {
+                FFmpeg.getInstance().init(ctx)
+            }.onFailure { err ->
+                Log.e("VincyMedia", "Init FFmpeg (yt-dlp) gagal", err)
+            }
+
+            runCatching {
+                Aria2c.getInstance().init(ctx)
+            }.onFailure { err ->
+                Log.e("VincyMedia", "Init Aria2c gagal", err)
+            }
+
+            engineError = null
+            engineReady.set(true)
         }
     }
 
@@ -455,7 +478,7 @@ class MediaBridgePlugin(private val activity: Activity) : Plugin(activity) {
     fun updateYtdlp(invoke: Invoke) {
         scope.launch {
             runCatching {
-                val status = YoutubeDL.getInstance().updateYoutubeDL(activity, YoutubeDL.UpdateChannel.STABLE)
+                val status = YoutubeDL.getInstance().updateYoutubeDL(activity.applicationContext, YoutubeDL.UpdateChannel.STABLE)
                 invoke.resolve(JSObject().put("status", status?.name ?: "ALREADY_UP_TO_DATE"))
             }.onFailure { invoke.reject(it.message ?: "Update yt-dlp gagal") }
         }

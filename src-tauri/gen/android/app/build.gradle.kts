@@ -72,8 +72,9 @@ android {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // Matikan R8 agar commons-compress / youtubedl-android / ffmpeg-kit tidak rusak di release
             optimization {
-                enable = true
+                enable = false
             }
             proguardFiles(
                 *fileTree(".") {
@@ -120,7 +121,6 @@ dependencies {
     implementation("io.github.junkfood02.youtubedl-android:aria2c:$youtubedlVersion")
 
     // Engine Converter: FFmpegKit 8.1 LTS aktif (drop-in pengganti com.arthenica yang retired)
-    // Untuk closed-source/LGPL ganti ke dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9
     implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full-gpl:8.1.9")
     implementation("com.arthenica:smart-exception-java:0.2.1")
 
