@@ -1,0 +1,12 @@
+Copyright (c) 2026 Vincentius Aleria
+
+Permission and redistribution notice:
+This repository contains source code authored by Vincentius Aleria for Vincy Media.
+
+Note on third-party copyleft licenses:
+This project links against GPL-3.0 components, including:
+- youtubedl-android (https://github.com/yausername/youtubedl-android / junkfood02 fork)
+- ffmpeg-kit-full-gpl (https://github.com/ffmpegkit-maintained)
+
+If you distribute compiled APKs or derivative builds publicly, redistribution
+must comply with the terms of the GNU General Public License v3.0 (GPL-3.0).

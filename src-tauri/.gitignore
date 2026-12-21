@@ -1,0 +1,35 @@
+# Dependencies & frontend build
+node_modules/
+dist/
+.vite/
+
+# Rust & Tauri build artifacts
+src-tauri/target/
+src-tauri/WixTools/
+*.pdb
+
+# Android & Gradle build artifacts
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/local.properties
+src-tauri/gen/android/captures/
+src-tauri/gen/android/app/src/main/jniLibs/
+
+# Signing secrets & compiled APKs (JANGAN COMMIT)
+keystore.properties
+src-tauri/gen/android/keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+release_apk/
+
+# IDE, OS & logs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
